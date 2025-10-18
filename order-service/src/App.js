@@ -1,0 +1,48 @@
+import React, { useState, useEffect } from 'react';
+import './App.css';
+import OrderForm from './components/OrderForm';
+import OrderList from './components/OrderList';
+
+const App = () => {
+  const [orders, setOrders] = useState([]);
+  const [editingOrder, setEditingOrder] = useState(null);
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const fetchOrders = async () => {
+    try {
+      const response = await fetch('http://localhost:8083/orders');
+       if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+      const data = await response.json();
+      setOrders(data);
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+    }
+  };
+
+  return (
+    <div className="App">
+      <header className="App-header">
+        <h1>PlipKart Order Data Management Monitor System</h1>
+      </header>
+      <main>
+        <OrderForm
+          fetchOrders={fetchOrders}
+          editingOrder={editingOrder}
+          setEditingOrder={setEditingOrder}
+        />
+        <OrderList
+          orders={orders}
+          fetchOrders={fetchOrders}
+          setEditingOrder={setEditingOrder}
+        />
+      </main>
+    </div>
+  );
+};
+
+export default App;
